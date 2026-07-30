@@ -1,70 +1,102 @@
-# Getting Started with Create React App
+# Plateforme de gestion des Jeux Olympiques — Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Application React consommant l'API REST de la plateforme de gestion des Jeux
+Olympiques (athlètes, disciplines, épreuves, résultats, tableau de bord).
 
-## Available Scripts
+Ce dépôt contient uniquement le frontend. Le backend (API REST, service SOAP,
+base MongoDB) est un projet séparé.
 
-In the project directory, you can run:
+## Technologies utilisées
 
-### `npm start`
+- **React** (Create React App)
+- **React Router** — navigation entre les pages
+- **Axios** — client HTTP vers l'API REST
+- **Tailwind CSS** — styles utilitaires
+- **lucide-react** — icônes
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Architecture du projet
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```
+src/
+├── components/         # Composants réutilisables (tableaux, formulaires)
+│   ├── AthleteForm.jsx
+│   ├── AthleteTable.jsx
+│   ├── DisciplineForm.jsx
+│   ├── DisciplineTable.jsx
+│   ├── EpreuveForm.jsx
+│   ├── EpreuveTable.jsx
+│   ├── ResultatForm.jsx
+│   └── ResultatTable.jsx
+│
+├── pages/               # Pages de l'application, une par ressource
+│   ├── athletes/
+│   │   ├── Athletes.jsx        # Liste, recherche multicritère, création
+│   │   ├── AthleteDetails.jsx  # Fiche détaillée d'un athlète
+│   │   ├── CreateAthlete.jsx   # Page dédiée de création
+│   │   └── EditAthlete.jsx     # Modification d'un athlète
+│   ├── disciplines/
+│   │   └── Disciplines.jsx     # CRUD disciplines
+│   ├── epreuves/
+│   │   └── Epreuves.jsx        # CRUD épreuves, filtrage par date/discipline
+│   ├── resultats/
+│   │   └── Resultats.jsx       # Enregistrement des résultats, filtrage par épreuve
+│   ├── Dashboard.jsx           # Statistiques globales (cartes, classements)
+│   └── Medals.jsx              # Classement des médailles par pays, export CSV
+│
+├── services/            # Couche d'accès à l'API REST (un fichier par ressource)
+│   ├── api.js               # Instance axios configurée (baseURL)
+│   ├── Athleteapi.js
+│   ├── Disciplineapi.js
+│   ├── Epreuveapi.js
+│   └── Resultatapi.js
+│
+└── layouts/
+    └── MainLayout.jsx    # Mise en page commune (navigation, structure de page)
+```
 
-### `npm test`
+## Principes de conception
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Un service par ressource** (`Athleteapi.js`, `Disciplineapi.js`, etc.) : centralise
+  tous les appels HTTP vers une ressource donnée (`list`, `get`, `create`,
+  `updatePartial`, `remove`), pour éviter de dupliquer des appels `fetch`/`axios`
+  dans chaque page.
+- **Un formulaire réutilisé pour la création et la modification** (ex. `AthleteForm.jsx`)
+  au lieu d'avoir deux formulaires quasi identiques par ressource.
+- **Les listes déroulantes de relations** (discipline dans un athlète ou une épreuve,
+  athlète et épreuve dans un résultat) chargent les vraies données depuis l'API et
+  envoient leur identifiant (`_id`), plutôt que des valeurs texte codées en dur —
+  cohérent avec les références Mongoose (`ObjectId`) du backend.
 
-### `npm run build`
+> **Exception** : `Dashboard.jsx` appelle directement l'instance axios (`services/api.js`)
+> pour ses 5 endpoints `/dashboard/...`, sans service dédié — à la différence des autres
+> pages qui passent toutes par un fichier `Xxxapi.js`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Connexion à l'API
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+L'URL de base de l'API REST est définie dans `src/services/api.js` :
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```js
+const api = axios.create({
+  baseURL: "http://localhost:5000/api/v1",
+});
+```
 
-### `npm run eject`
+À adapter si l'API tourne sur une autre adresse (déploiement, changement de port).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Démarrage
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+npm install
+npm start
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+L'application est disponible sur `http://localhost:3000`. Le backend (API REST)
+doit être démarré séparément et joignable à l'URL configurée dans `api.js`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Scripts disponibles
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Commande        | Description                                      |
+| ---------------- | ------------------------------------------------- |
+| `npm start`       | Lance l'application en mode développement          |
+| `npm run build`   | Génère la version de production dans `build/`       |
+| `npm test`        | Lance les tests                                     |
